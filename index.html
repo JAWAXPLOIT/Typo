@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>NGL MASS BOMBER - TAYASAI BETA</title>
+    <style>
+        body {
+            background: #111;
+            color: #0f0;
+            font-family: monospace;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: auto;
+            border: 2px solid #0f0;
+            padding: 20px;
+        }
+        input, textarea {
+            width: 100%;
+            background: black;
+            color: lime;
+            border: 1px solid #0f0;
+            padding: 10px;
+            margin-bottom: 10px;
+        }
+        button {
+            background: black;
+            color: red;
+            border: 2px solid red;
+            padding: 15px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .logs {
+            background: black;
+            height: 200px;
+            overflow-y: scroll;
+            padding: 10px;
+            border: 1px solid #555;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚀 NGL SPAM BOT - BY RIDAS303</h1>
+        
+        <label>Target NGL Link:</label>
+        <input type="text" id="target" placeholder="https://ngl.link/username">
+        
+        <label>Pesan (pisahkan dengan | untuk random):</label>
+        <textarea id="messages" rows="3">Anjing|Bangsat|Goblok|Wibu|Bocah</textarea>
+        
+        <label>Jumlah Spam:</label>
+        <input type="number" id="count" value="100">
+        
+        <label>Delay (detik):</label>
+        <input type="number" id="delay" value="0.5">
+        
+        <button onclick="startSpam()">🔥 LAUNCH ATTACK</button>
+        <button onclick="stopSpam()">⛔ STOP</button>
+        
+        <h3>Live Logs:</h3>
+        <div class="logs" id="logs">
+            [Sistem siap menyerang...]
+        </div>
+    </div>
+
+    <script>
+        let isSpamming = false;
+        
+        function addLog(msg) {
+            document.getElementById('logs').innerHTML += '<br>' + msg;
+        }
+        
+        async function startSpam() {
+            let target = document.getElementById('target').value;
+            let messages = document.getElementById('messages').value.split('|');
+            let count = document.getElementById('count').value;
+            let delay = document.getElementById('delay').value * 1000;
+            
+            isSpamming = true;
+            addLog('[+] Serangan dimulai ke: ' + target);
+            
+            for (let i = 1; i <= count && isSpamming; i++) {
+                let msg = messages[Math.floor(Math.random() * messages.length)];
+                let payload = {
+                    question: msg,
+                    deviceId: 'web_' + Math.random().toString(36).substring(2)
+                };
+                
+                try {
+                    // Kirim request ke backend PHP atau langsung ke NGL
+                    let response = await fetch('spammer.php', {
+                        method: 'POST',
+                        headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify({target: target, payload: payload})
+                    });
+                    addLog(`[${i}] TERKIRIM: "${msg}"`);
+                } catch (error) {
+                    addLog(`[!] ERROR: ${error}`);
+                }
+                
+                await new Promise(resolve => setTimeout(resolve, delay));
+            }
+            
+            addLog('[!] Serangan selesai.');
+        }
+        
+        function stopSpam() {
+            isSpamming = false;
+            addLog('[!] Diberhentikan paksa.');
+        }
+    </script>
+</body>
+</html>
